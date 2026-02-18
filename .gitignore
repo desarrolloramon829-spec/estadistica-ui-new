@@ -10,6 +10,9 @@ node_modules/
 temp/
 **/*.log
 
+# Nested repositories
+S.I.D.I.C/
+
 # OS/editor
 .DS_Store
 Thumbs.db
