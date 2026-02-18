@@ -1,0 +1,232 @@
+/* ========================================
+   TEMA OSCURO POLICIAL - S.I.D.I.C
+   Policía de Tucumán - Departamento Inteligencia Criminal
+   ======================================== */
+
+/* Google Fonts - Montserrat */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+  /* ===== PALETA OSCURA INSTITUCIONAL ===== */
+
+  /* Fondos oscuros */
+  --color-fondo: #0a0a0a;
+  --color-fondo-secundario: #0d0d0d;
+  --color-superficie: #141414;
+  --color-card: #1a1a1a;
+  --color-card-hover: #1f1f1f;
+
+  /* Negros */
+  --color-negro: #0a0a0a;
+  --color-negro-suave: #1a1a1a;
+  --color-negro-medio: #2d2d2d;
+
+  /* Dorado institucional (del escudo) */
+  --color-dorado: #d4a017;
+  --color-dorado-claro: #e6c561;
+  --color-dorado-oscuro: #b8941f;
+  --color-dorado-brillante: #ffd700;
+
+  /* Blancos y grises */
+  --color-blanco: #ffffff;
+  --color-texto: #f5f5f5;
+  --color-texto-secundario: #b0b0b0;
+  --color-gris-claro: #e0e0e0;
+  --color-gris-medio: #404040;
+  --color-gris-oscuro: #2a2a2a;
+  --color-gris-texto: #999999;
+
+  /* Estados */
+  --color-error: #ef4444;
+  --color-error-bg: rgba(239, 68, 68, 0.15);
+  --color-exito: #22c55e;
+  --color-exito-bg: rgba(34, 197, 94, 0.15);
+  --color-warning: #f59e0b;
+  --color-info: #3b82f6;
+
+  /* Acentos celeste Argentina */
+  --color-celeste: #74acdf;
+  --color-celeste-claro: #97c4ea;
+
+  /* Efectos */
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-dorado: 0 4px 20px rgba(212, 160, 23, 0.3);
+  --shadow-dorado-lg: 0 8px 32px rgba(212, 160, 23, 0.4);
+
+  /* Glassmorphism */
+  --glass-bg: rgba(20, 20, 20, 0.85);
+  --glass-border: rgba(212, 160, 23, 0.2);
+  --glass-blur: blur(20px);
+
+  /* Transiciones */
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Border radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* ===== TIPOGRAFÍA INSTITUCIONAL ===== */
+body {
+  font-family:
+    'Montserrat',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    'Roboto',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+  line-height: 1.6;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== SCROLLBAR PERSONALIZADO ===== */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-fondo);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-gris-medio);
+  border-radius: 5px;
+  border: 2px solid var(--color-fondo);
+  transition: background 0.3s;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-dorado);
+}
+
+/* ===== SELECCIÓN DE TEXTO ===== */
+::selection {
+  background: var(--color-dorado);
+  color: var(--color-negro);
+}
+
+::-moz-selection {
+  background: var(--color-dorado);
+  color: var(--color-negro);
+}
+
+/* ===== ANIMACIONES GLOBALES ===== */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 5px var(--color-dorado),
+      0 0 10px var(--color-dorado),
+      0 0 15px rgba(212, 160, 23, 0.5);
+  }
+  50% {
+    box-shadow:
+      0 0 10px var(--color-dorado),
+      0 0 20px var(--color-dorado),
+      0 0 30px rgba(212, 160, 23, 0.7);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ===== CLASES DE UTILIDAD ===== */
+.animate-fadeInUp {
+  animation: fadeInUp 0.5s ease forwards;
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s ease forwards;
+}
+
+.text-dorado {
+  color: var(--color-dorado);
+}
+
+.text-shadow-dorado {
+  text-shadow: 0 2px 8px rgba(212, 160, 23, 0.4);
+}
+
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+}
+
+/* ===== FOCUS VISIBLE ===== */
+:focus-visible {
+  outline: 2px solid var(--color-dorado);
+  outline-offset: 2px;
+}

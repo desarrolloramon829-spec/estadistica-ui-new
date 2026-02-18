@@ -1,0 +1,16 @@
+# Secrets
+.env
+**/.env
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Temporary/generated files
+temp/
+**/*.log
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/

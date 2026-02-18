@@ -1,0 +1,449 @@
+/* ========================================
+   LOGIN - TEMA OSCURO POLICIAL S.I.D.I.C
+   ======================================== */
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-fondo);
+}
+
+.login-container {
+  flex: 1;
+  display: flex;
+  width: 100%;
+}
+
+/* ===== SECCIÓN IMAGEN (75%) ===== */
+.login-imagen {
+  flex: 3;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-bg-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  animation: zoomIn 20s ease-in-out infinite alternate;
+}
+
+@keyframes zoomIn {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.1);
+  }
+}
+
+.login-imagen-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(10, 10, 10, 0.85) 0%,
+    rgba(10, 10, 10, 0.6) 40%,
+    rgba(10, 10, 10, 0.75) 100%
+  );
+  z-index: 1;
+}
+
+.login-imagen-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 40px;
+  animation: fadeInUp 1s ease forwards;
+}
+
+.login-badge {
+  margin-bottom: 30px;
+}
+
+.login-badge-logo {
+  height: 200px;
+  width: auto;
+  filter: drop-shadow(0 8px 32px rgba(212, 160, 23, 0.4));
+  animation: pulse 3s ease-in-out infinite;
+}
+
+.login-imagen-titulo {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--color-blanco);
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.login-imagen-subtitulo {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--color-dorado);
+  margin-bottom: 20px;
+  letter-spacing: 2px;
+}
+
+.login-imagen-linea {
+  width: 100px;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-dorado),
+    transparent
+  );
+  margin: 0 auto 20px;
+}
+
+.login-imagen-desc {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+/* ===== SECCIÓN FORMULARIO (25%) ===== */
+.login-formulario {
+  flex: 1;
+  min-width: 400px;
+  max-width: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  background: linear-gradient(180deg, #0d0d0d 0%, #141414 50%, #0d0d0d 100%);
+  border-left: 1px solid rgba(212, 160, 23, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Efecto de partículas/puntos decorativos */
+.login-formulario::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image:
+    radial-gradient(
+      circle at 20% 80%,
+      rgba(212, 160, 23, 0.03) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 80% 20%,
+      rgba(212, 160, 23, 0.03) 0%,
+      transparent 50%
+    );
+  pointer-events: none;
+}
+
+.login-box {
+  width: 100%;
+  max-width: 360px;
+  position: relative;
+  z-index: 1;
+  animation: slideIn 0.6s ease forwards;
+}
+
+.login-header {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.login-logo-container {
+  margin-bottom: 20px;
+}
+
+.login-escudo {
+  height: 100px;
+  width: auto;
+  filter: drop-shadow(0 4px 12px rgba(212, 160, 23, 0.3));
+  transition: transform 0.3s ease;
+}
+
+.login-escudo:hover {
+  transform: scale(1.05);
+}
+
+.login-header h1 {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--color-dorado);
+  margin: 0 0 8px 0;
+  letter-spacing: 4px;
+  text-shadow: 0 2px 10px rgba(212, 160, 23, 0.3);
+}
+
+.login-header p {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  color: var(--color-texto-secundario);
+  margin: 0;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.login-divider {
+  display: block;
+  width: 60px;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-dorado),
+    transparent
+  );
+  margin: 20px auto 0;
+}
+
+/* ===== FORMULARIO ===== */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.form-group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-texto-secundario);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.label-icon {
+  font-size: 14px;
+}
+
+.form-group input {
+  padding: 16px 20px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 2px solid var(--color-gris-medio);
+  border-radius: var(--radius-md);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 15px;
+  color: var(--color-texto);
+  transition: all var(--transition-normal);
+  outline: none;
+}
+
+.form-group input::placeholder {
+  color: var(--color-gris-texto);
+}
+
+.form-group input:focus {
+  border-color: var(--color-dorado);
+  background: rgba(212, 160, 23, 0.05);
+  box-shadow:
+    0 0 0 4px rgba(212, 160, 23, 0.1),
+    0 4px 20px rgba(212, 160, 23, 0.15);
+}
+
+.form-group input:hover:not(:focus) {
+  border-color: var(--color-gris-texto);
+}
+
+/* ===== ERROR MESSAGE ===== */
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  background: var(--color-error-bg);
+  color: var(--color-error);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: var(--radius-md);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  animation: fadeIn 0.3s ease;
+}
+
+.error-icon {
+  font-size: 16px;
+}
+
+/* ===== BOTÓN LOGIN ===== */
+.btn-login {
+  position: relative;
+  padding: 18px 24px;
+  background: linear-gradient(
+    135deg,
+    var(--color-dorado-oscuro) 0%,
+    var(--color-dorado) 100%
+  );
+  color: var(--color-negro);
+  border: none;
+  border-radius: var(--radius-md);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: all var(--transition-normal);
+  margin-top: 8px;
+}
+
+.btn-login:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-dorado-lg);
+}
+
+.btn-login:active:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.btn-login:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-text {
+  position: relative;
+  z-index: 1;
+}
+
+/* Efecto shimmer en el botón */
+.btn-shimmer {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
+  transition: left 0.5s ease;
+}
+
+.btn-login:hover .btn-shimmer {
+  left: 100%;
+}
+
+/* ===== FOOTER TEXT ===== */
+.login-footer-text {
+  text-align: center;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-gris-medio);
+}
+
+.login-footer-text p {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 11px;
+  color: var(--color-gris-texto);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  .login-imagen-titulo {
+    font-size: 28px;
+  }
+
+  .login-badge-logo {
+    height: 150px;
+  }
+}
+
+@media (max-width: 768px) {
+  .login-container {
+    flex-direction: column;
+  }
+
+  .login-imagen {
+    flex: none;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+  }
+
+  .login-imagen-overlay {
+    background: rgba(10, 10, 10, 0.9);
+  }
+
+  .login-imagen-content {
+    display: none;
+  }
+
+  .login-formulario {
+    flex: none;
+    min-width: unset;
+    max-width: unset;
+    width: 100%;
+    min-height: 100vh;
+    background: transparent;
+    border-left: none;
+    position: relative;
+    z-index: 1;
+  }
+
+  .login-box {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    padding: 40px 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-formulario {
+    padding: 20px;
+  }
+
+  .login-box {
+    padding: 30px 24px;
+  }
+
+  .login-header h1 {
+    font-size: 26px;
+  }
+
+  .login-escudo {
+    height: 80px;
+  }
+}

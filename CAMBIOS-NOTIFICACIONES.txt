@@ -1,0 +1,74 @@
+✅ CAMBIOS REALIZADOS - NOTIFICACIONES MEJORADAS
+
+📝 FRONTEND (MapaDelitos.jsx):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. ✅ Componente CapturadorMapaRef
+   - Captura la referencia del mapa de React Leaflet
+   - Permite hacer setView() desde notificaciones
+
+2. ✅ Mejoras en notificaciones
+   - Ahora muestra DELITO en rojo y bold
+   - Muestra MODUS OPERANDI en azul y cursiva
+   - Número de sumario y fecha en BOLD
+   - Click en notificación centra el mapa en coordenadas
+
+3. ✅ Función centrarEnHecho mejorada
+   - Usa referencia capturada del mapa
+   - Fallback a mapaRef si es necesario
+   - Zoom nivel 18 para ver detalles
+   - Marca como leída automáticamente
+
+4. ✅ Estado maRef agregado
+   - Guarda referencia del mapa
+   - Permite acceso desde funciones de notificaciones
+
+
+🎨 ESTILOS (MapaDelitos.css):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. ✅ Notificaciones más visibles
+   - Delito: rojo bold (color #e74c3c)
+   - Modalidad: azul italic (color #3498db)
+   - Detalles: negrita para números y fechas
+   
+2. ✅ Interactividad mejorada
+   - item-notificacion hover animado
+   - Cursor pointer más evidente
+   - Transiciones suaves 0.2s
+
+3. ✅ Visual feedback
+   - Notificaciones no leídas: fondo azul claro
+   - Notificaciones leídas: opacidad 75%
+   - Border-left 4px en no leídas
+
+
+🔧 FUNCIONALIDAD:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ANTES:
+  ❌ No se veía bien qué delito era
+  ❌ Click no funcionaba para centrar
+  ❌ Información poco clara
+
+AHORA:
+  ✅ Delito visible en rojo y bold
+  ✅ Modus operandi claramente identificado
+  ✅ Número de sumario y fecha destacados
+  ✅ Click centra el mapa en zoom 18
+  ✅ Visual feedback al pasar mouse
+  ✅ Marca automáticamente como leída
+
+
+🚀 PRUEBA RÁPIDA:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. npm run dev (en webapp)
+2. Abre http://localhost:5173
+3. Selecciona una comisaría
+4. Haz clic en la campanita 🔔
+5. Haz clic en cualquier notificación
+6. El mapa debería centrar automáticamente ✅
+
+
+✨ TODO FUNCIONA! 🎉

@@ -1,0 +1,80 @@
+================================
+SISTEMA DE MAPA DELICTUAL
+================================
+
+REQUISITOS PREVIOS:
+-------------------
+1. Node.js instalado (versión 16 o superior)
+   Descarga desde: https://nodejs.org/
+
+2. Estar conectado a la RED LOCAL
+   - El sistema usa MySQL en el servidor: 192.168.1.85
+   - NO necesitas instalar MySQL en tu PC
+   - SOLO necesitas estar en la misma red que el servidor
+
+3. Verificar conexión al servidor:
+   - Abre CMD y ejecuta: ping 192.168.1.85
+   - Debe responder correctamente
+
+
+FORMAS DE INICIAR EL SISTEMA:
+------------------------------
+
+OPCIÓN 1 - AUTOMÁTICO (Recomendado):
+   Doble clic en: INICIAR-TODO.bat
+   
+   Esto inicia automáticamente:
+   - Backend en el puerto 3001
+   - Frontend (se abre en el navegador)
+
+OPCIÓN 2 - MANUAL (Paso a paso):
+   1. Doble clic en: 1-INICIAR-BACKEND.bat
+   2. Esperar 5 segundos
+   3. Doble clic en: 2-INICIAR-FRONTEND.bat
+
+
+IMPORTANTE:
+-----------
+- NO CIERRES las ventanas negras que se abren
+- Si cierras una ventana, el sistema dejará de funcionar
+- Para detener el sistema, cierra ambas ventanas
+
+
+PARA PASAR A OTRO PENDRIVE O COMPARTIR:
+----------------------------------------
+1. Copia la carpeta completa "Estadistica" al pendrive
+2. En la nueva PC:
+   - Instala Node.js si no lo tiene
+   - Conéctate a la RED LOCAL (para acceder al servidor MySQL)
+   - Verifica conexión: ping 192.168.1.85
+3. Doble clic en INICIAR-TODO.bat
+
+IMPORTANTE: 
+- El servidor MySQL está en 192.168.1.85 (servidor de red)
+- NO necesitas instalar MySQL en cada PC
+- Solo necesitas estar en la misma red
+
+
+ACCESO A LA APLICACIÓN:
+------------------------
+Una vez iniciado, el sistema se abre automáticamente en:
+http://localhost:5173
+
+Si no se abre, abre tu navegador y escribe esa dirección.
+
+
+SOLUCIÓN DE PROBLEMAS:
+----------------------
+- Si dice "npm no se reconoce": Instala Node.js
+- Si dice "Error de conexión a BD": 
+  * Verifica que estés en la red local
+  * Prueba: ping 192.168.1.85
+  * Verifica que el servidor MySQL esté encendido
+- Si no carga datos: Contacta al administrador del servidor
+- Si la página no abre: Espera unos segundos más y recarga
+
+
+SOPORTE:
+--------
+Para cualquier problema, revisa las ventanas del backend y frontend,
+ahí aparecen los mensajes de error.

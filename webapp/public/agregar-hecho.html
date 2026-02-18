@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Agregar Nuevo Hecho</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+            height: calc(100vh - 40px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .coords-display {
+            background: #e3f2fd;
+            padding: 12px;
+            text-align: center;
+            font-size: 14px;
+            color: #1565c0;
+            border-bottom: 1px solid #bbdefb;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            overflow-x: auto;
+        }
+
+        .tab-button {
+            flex: 1;
+            min-width: 60px;
+            padding: 6px 2px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            color: #000000;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .tab-button.active {
+            color: #2196F3;
+            border-bottom-color: #2196F3;
+            background: white;
+        }
+
+        .tab-button:hover {
+            background: #e9ecef;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px;
+            max-height: 800px;
+            overflow-y: auto;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #2196F3;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-row .form-group {
+            margin-bottom: 0;
+        }
+
+        /* Causantes dinámicos */
+        .causante-block {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            background: #fafafa;
+        }
+
+        .causante-block h4 {
+            margin: 0 0 15px 0;
+            color: #2196F3;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        /* Checkboxes */
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 5px;
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 5px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            transition: border-color 0.2s ease;
+        }
+
+        .checkbox-group:focus {
+            outline: none;
+            border-color: #2196F3;
+            box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.2);
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+
+        /* Admin controls */
+        .admin-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-admin-add {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 3px 6px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .btn-admin-add:hover {
+            background: #218838;
+        }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border: 1px solid #c3e6cb;
+            font-size: 13px;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border: 1px solid #f5c6cb;
+            font-size: 13px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab-button {
+                text-align: left;
+                border-bottom: 1px solid #dee2e6;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+
+            .tab-content {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="container">
+        <div class="header">
+            <h1>📍 Agregar Nuevo Hecho</h1>
+        </div>
+
+        <div class="coords-display" id="coords-display">
+            Coordenadas: Cargando...
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-button active" onclick="showTab(0)">Hecho</button>
+            <button class="tab-button" onclick="showTab(1)">Delito</button>
+            <button class="tab-button" onclick="showTab(2)">Elementos Sustraídos</button>
+            <button class="tab-button" onclick="showTab(3)">Víctima</button>
+            <button class="tab-button" onclick="showTab(4)">Denunciante</button>
+            <button class="tab-button" onclick="showTab(5)">Causante</button>
+            <button class="tab-button" onclick="showTab(6)">Allanamiento</button>
+            <button class="tab-button" onclick="showTab(7)">Elementos Secuestrados</button>
+        </div>
+
+        <form id="form-agregar-hecho">
+            <!-- Tab 1: Hecho -->
+            <div class="tab-content active" id="tab-0">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>N° Imagen-Sumario o Fecha Memorandum</label>
+                        <input type="text" id="nro_imagen_sumario" name="nro_imagen_sumario" placeholder="Ej: 12345/2025">
+                    </div>
+                    <div class="form-group">
+                        <label>Jurisdicción donde tuvo lugar *</label>
+                        <input type="text" id="jurisdiccion_hecho" name="jurisdiccion_hecho" list="jurisdiccion_hecho_list" required autocomplete="off" placeholder="Buscar jurisdicción...">
+                        <datalist id="jurisdiccion_hecho_list"></datalist>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Dependencia Interviniente *</label>
+                        <input type="text" id="dependencia_interviniente" name="dependencia_interviniente" list="dependencia_interviniente_list" required autocomplete="off" placeholder="Buscar dependencia...">
+                        <datalist id="dependencia_interviniente_list"></datalist>
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha del Delito *</label>
+                        <input type="date" id="fecha_delito" name="fecha_delito" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Mes ocurrido el delito</label>
+                        <select id="mes_delito" name="mes_delito">
+                            <option value="">Seleccione...</option>
+                            <option value="ENERO">Enero</option><option value="FEBRERO">Febrero</option>
+                            <option value="MARZO">Marzo</option><option value="ABRIL">Abril</option>
+                            <option value="MAYO">Mayo</option><option value="JUNIO">Junio</option>
+                            <option value="JULIO">Julio</option><option value="AGOSTO">Agosto</option>
+                            <option value="SEPTIEMBRE">Septiembre</option><option value="OCTUBRE">Octubre</option>
+                            <option value="NOVIEMBRE">Noviembre</option><option value="DICIEMBRE">Diciembre</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Día ocurrido el hecho</label>
+                        <select id="dia_delito" name="dia_delito">
+                            <option value="">Seleccione...</option>
+                            <option value="LUNES">Lunes</option><option value="MARTES">Martes</option>
+                            <option value="MIERCOLES">Miércoles</option><option value="JUEVES">Jueves</option>
+                            <option value="VIERNES">Viernes</option><option value="SABADO">Sábado</option>
+                            <option value="DOMINGO">Domingo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Hora del Delito</label>
+                        <input type="time" id="hora_delito" name="hora_delito">
+                    </div>
+                    <div class="form-group">
+                        <label>Franja Horaria</label>
+                        <select id="franja_horaria" name="franja_horaria">
+                            <option value="">Seleccione...</option>
+                            <option value="MADRUGADA">Madrugada (00:00-04:59)</option>
+                            <option value="MANANA">Mañana (05:00-08:59)</option>
+                            <option value="VESPERTINA">Vespertina (09:00-12:59)</option>
+                            <option value="SIESTA">Siesta (13:00-16:59)</option>
+                            <option value="TARDE">Tarde (17:00-19:59)</option>
+                            <option value="NOCHE">Noche (20:00-23:59)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Dirección del Hecho *</label>
+                    <input type="text" id="direccion_hecho" name="direccion_hecho" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Lugar del Hecho</label>
+                        <select id="lugar_hecho" name="lugar_hecho">
+                            <option value="">Seleccione...</option>
+                            <option value="VIVIENDA">VIVIENDA</option><option value="VIA_PUBLICA">VÍA PÚBLICA</option>
+                            <option value="COMERCIO">COMERCIO</option><option value="ESTABLECIMIENTO_EDUCATIVO_PUBLICO">ESTABLECIMIENTO EDUCATIVO PÚBLICO</option>
+                            <option value="ESTABLECIMIENTO_EDUCATIVO_PRIVADO">ESTABLECIMIENTO EDUCATIVO PRIVADO</option>
+                            <option value="ESTABLECIMIENTO_PUBLICO_SALUD">ESTABLECIMIENTO PÚBLICO DE SALUD</option>
+                            <option value="ESTABLECIMIENTO_PRIVADO_DE_SALUD">ESTABLECIMIENTO PRIVADO DE SALUD</option>
+                            <option value="OFICINA">OFICINA</option><option value="BANCO">BANCO</option>
+                            <option value="LUGAR_DE_ESPARCIMIENTO">LUGAR DE ESPARCIMIENTO</option>
+                            <option value="HOTEL">HOTEL</option><option value="TRANSPORTE_PUBLICO_DE_PASAJEROS">TRANSPORTE PÚBLICO</option>
+                            <option value="TRANSPORTE_OTROS">TRANSPORTE OTROS</option><option value="EDIFICIO">EDIFICIO</option>
+                            <option value="OBRAS_EN_CONSTRUCCION">OBRAS EN CONSTRUCCIÓN</option>
+                            <option value="ESTABLECIMIENTO_PUBLICO">ESTABLECIMIENTO PÚBLICO</option>
+                            <option value="ESTABLECIMIENTO_PRIVADO">ESTABLECIMIENTO PRIVADO</option>
+                            <option value="CAMPO">CAMPO</option><option value="PREDIO">PREDIO</option>
+                            <option value="LUGAR_PUBLICO">LUGAR PÚBLICO</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Detalle del lugar</label>
+                        <div class="admin-controls">
+                            <select id="detalle_lugar_hecho" name="detalle_lugar_hecho">
+                                <option value="">Seleccione...</option>
+                            </select>
+                            <button type="button" class="btn-admin-add" title="Agregar opción (solo admin)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>¿El hecho fue resuelto?</label>
+                        <select id="hecho_resuelto" name="hecho_resuelto">
+                            <option value="NO">NO</option><option value="SI">SI</option><option value="PARCIALMENTE">PARCIALMENTE</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Fue resuelto por</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item"><input type="checkbox" id="proc" name="resuelto_por[]" value="PROCEDIMIENTO"><label for="proc">PROCEDIMIENTO</label></div>
+                            <div class="checkbox-item"><input type="checkbox" id="alla" name="resuelto_por[]" value="ALLANAMIENTO"><label for="alla">ALLANAMIENTO</label></div>
+                            <div class="checkbox-item"><input type="checkbox" id="hall" name="resuelto_por[]" value="HALLAZGO"><label for="hall">HALLAZGO</label></div>
+                            <div class="checkbox-item"><input type="checkbox" id="cont" name="resuelto_por[]" value="CONTROL_POLICIAL"><label for="cont">CONTROL POLICIAL</label></div>
+                            <div class="checkbox-item"><input type="checkbox" id="oper" name="resuelto_por[]" value="OPERATIVO"><label for="oper">OPERATIVO</label></div>
+                            <div class="checkbox-item"><input type="checkbox" id="dete" name="resuelto_por[]" value="DETENCION_CIVIL"><label for="dete">DETENCIÓN CIVIL</label></div>
+                            <div class="checkbox-item"><input type="checkbox" id="flag" name="resuelto_por[]" value="FLAGRANCIA"><label for="flag">FLAGRANCIA</label></div>
+                            <div class="checkbox-item"><input type="checkbox" id="segu" name="resuelto_por[]" value="SEGURIDAD_PRIVADA"><label for="segu">SEGURIDAD PRIVADA</label></div>
+                            <div class="checkbox-item"><input type="checkbox" id="falt" name="resuelto_por[]" value="FALTAN_DATOS"><label for="falt">FALTAN DATOS</label></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Delito -->
+            <div class="tab-content" id="tab-1">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Delito cometido *</label>
+                        <div class="admin-controls">
+                            <select id="delito_cometido" name="delito_cometido" required>
+                                <option value="">Cargando...</option>
+                            </select>
+                            <button type="button" class="btn-admin-add" title="Agregar delito (solo admin)">+</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Modus Operandi *</label>
+                        <div class="admin-controls">
+                            <select id="modus_operandi" name="modus_operandi" required>
+                                <option value="">Seleccione delito primero...</option>
+                            </select>
+                            <button type="button" class="btn-admin-add" title="Agregar modus operandi (solo admin)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Vehículos utilizados</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item"><input type="checkbox" id="veh_no_consta" name="vehiculos_utilizados[]" value="NO_CONSTA"><label for="veh_no_consta">NO CONSTA</label></div>
+                        <div class="checkbox-item"><input type="checkbox" id="veh_otro" name="vehiculos_utilizados[]" value="OTRO"><label for="veh_otro">OTRO</label></div>
+                        <div class="checkbox-item"><input type="checkbox" id="veh_a_pie" name="vehiculos_utilizados[]" value="A_PIE"><label for="veh_a_pie">A PIE</label></div>
+                        <div class="checkbox-item"><input type="checkbox" id="veh_automotor" name="vehiculos_utilizados[]" value="AUTOMOTOR"><label for="veh_automotor">AUTOMOTOR</label></div>
+                        <div class="checkbox-item"><input type="checkbox" id="veh_bicicleta" name="vehiculos_utilizados[]" value="BICICLETA"><label for="veh_bicicleta">BICICLETA</label></div>
+                        <div class="checkbox-item"><input type="checkbox" id="veh_motovehiculo" name="vehiculos_utilizados[]" value="MOTOVEHICULO"><label for="veh_motovehiculo">MOTOVEHÍCULO</label></div>
+                        <div class="checkbox-item"><input type="checkbox" id="veh_semoviente" name="vehiculos_utilizados[]" value="SEMOVIENTE"><label for="veh_semoviente">SEMOVIENTE</label></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Descripción vehículos utilizados</label>
+                    <textarea id="descripcion_vehiculos" name="descripcion_vehiculos" maxlength="254"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Arma utilizada</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item"><input type="checkbox" id="arma_ninguna" name="arma_utilizada[]" value="NINGUNA"><label for="arma_ninguna">NINGUNA</label></div>
+                        <div class="checkbox-item"><input type="checkbox" id="arma_no_consta" name="arma_utilizada[]" value="NO_CONSTA"><label for="arma_no_consta">NO CONSTA</label></div>
+                        <div class="checkbox-item"><input type="checkbox" id="arma_blanca" name="arma_utilizada[]" value="ARMA_BLANCA"><label for="arma_blanca">ARMA BLANCA</label></div>
+                        <div class="checkbox-item"><input type="checkbox" id="arma_casera" name="arma_utilizada[]" value="ARMA_CASERA_TUMBERA"><label for="arma_casera">ARMA CASERA/TUMBERA</label></div>
+                        <div class="checkbox-item"><input type="checkbox" id="arma_fuego" name="arma_utilizada[]" value="ARMA_DE_FUEGO"><label for="arma_fuego">ARMA DE FUEGO</label></div>
+                        <div class="checkbox-item"><input type="checkbox" id="arma_otro" name="arma_utilizada[]" value="OTRO_TIPO_DE_ARMA"><label for="arma_otro">OTRO TIPO DE ARMA</label></div>
+                        <div class="checkbox-item"><input type="checkbox" id="arma_replica_blanca" name="arma_utilizada[]" value="REPLICA_DE_ARMA_BLANCA"><label for="arma_replica_blanca">RÉPLICA ARMA BLANCA</label></div>
+                        <div class="checkbox-item"><input type="checkbox" id="arma_replica_fuego" name="arma_utilizada[]" value="REPLICA_DE_ARMA_DE_FUEGO"><label for="arma_replica_fuego">RÉPLICA ARMA DE FUEGO</label></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Detalle del arma utilizada</label>
+                    <textarea id="detalle_arma" name="detalle_arma" maxlength="254"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Breve reseña del hecho</label>
+                    <div style="display: flex; gap: 10px; align-items: flex-start;">
+                        <textarea id="reseña_hecho" name="reseña_hecho" maxlength="400" style="flex: 1;"></textarea>
+                        <button type="button" id="corregir-ortografia" style="padding: 8px 12px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; white-space: nowrap;">📝 Corregir Ortografía</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Elementos Sustraídos -->
+            <div class="tab-content" id="tab-2">
+                <div class="form-group">
+                    <label>Elemento sustraído <small style="color: #666; font-weight: normal;">(Presiona letras para filtrar)</small></label>
+                    <div class="checkbox-group" id="elementos-sustraidos-container" tabindex="0">
+                        <div class="checkbox-item"><input type="checkbox" disabled><label>Cargando...</label></div>
+                    </div>
+                    <div class="admin-controls" style="margin-top: 10px;">
+                        <input type="text" id="nuevo-elemento-sustraido" placeholder="Agregar elemento personalizado..." style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        <button type="button" id="btn-agregar-elemento-sustraido" class="btn-admin-add" title="Agregar elemento">+</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Detalle del elemento sustraído</label>
+                    <textarea id="detalle_elemento_sustraido" name="detalle_elemento_sustraido" maxlength="400"></textarea>
+                </div>
+            </div>
+
+            <!-- Tab 4: Víctima -->
+            <div class="tab-content" id="tab-3">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Apellido y nombre de la víctima</label>
+                        <input type="text" id="nombre_victima" name="nombre_victima">
+                    </div>
+                    <div class="form-group">
+                        <label>Sexo de la víctima</label>
+                        <select id="sexo_victima" name="sexo_victima">
+                            <option value="">Seleccione...</option>
+                            <option value="MASCULINO">Masculino</option>
+                            <option value="FEMENINO">Femenino</option>
+                            <option value="NO_CONSTA">No Consta</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Edad de la víctima</label>
+                        <select id="edad_victima" name="edad_victima">
+                            <option value="">Seleccione...</option>
+                            <option value="NO_CONSTA">No Consta</option>
+                            <script>for(let i=10;i<=100;i++) document.write(`<option value="${i}">${i} años</option>`);</script>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>DNI de la víctima</label>
+                        <input type="number" id="dni_victima" name="dni_victima">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Dirección de la víctima</label>
+                    <input type="text" id="direccion_victima" name="direccion_victima">
+                </div>
+            </div>
+
+            <!-- Tab 5: Denunciante -->
+            <div class="tab-content" id="tab-4">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Apellido y nombre del denunciante</label>
+                        <input type="text" id="nombre_denunciante" name="nombre_denunciante">
+                    </div>
+                    <div class="form-group">
+                        <label>Sexo del denunciante</label>
+                        <select id="sexo_denunciante" name="sexo_denunciante">
+                            <option value="">Seleccione...</option>
+                            <option value="MASCULINO">Masculino</option>
+                            <option value="FEMENINO">Femenino</option>
+                            <option value="NO_CONSTA">No Consta</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Edad del denunciante</label>
+                        <select id="edad_denunciante" name="edad_denunciante">
+                            <option value="">Seleccione...</option>
+                            <option value="NO_CONSTA">No Consta</option>
+                            <script>for(let i=10;i<=100;i++) document.write(`<option value="${i}">${i} años</option>`);</script>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>DNI del denunciante</label>
+                        <input type="number" id="dni_denunciante" name="dni_denunciante">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Dirección del denunciante</label>
+                        <input type="text" id="direccion_denunciante" name="direccion_denunciante">
+                    </div>
+                    <div class="form-group">
+                        <label>Vínculo denunciante-víctima</label>
+                        <select id="vinculo_denunciante_victima" name="vinculo_denunciante_victima">
+                            <option value="">Seleccione...</option>
+                            <option value="HIJO/A">Hijo/a</option><option value="PADRE">Padre</option><option value="MADRE">Madre</option>
+                            <option value="ENCARGADO">Encargado</option><option value="DIRECTOR">Director</option><option value="EMPLEADO">Empleado</option>
+                            <option value="FAMILIAR">Familiar</option><option value="AMIGO">Amigo</option><option value="VECINO">Vecino</option>
+                            <option value="TESTIGO">Testigo</option><option value="POLICIA">Policía</option><option value="OTRO">Otro</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 6: Causante -->
+            <div class="tab-content" id="tab-5">
+                <div id="causantes-container">
+                    <!-- Causante 0 -->
+                    <div class="causante-block" data-index="0">
+                        <h4>Causante 1 <button type="button" class="btn-remove-causante" onclick="removerCausante(0)" style="float: right; background: #f44336; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer;">-</button></h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Apellido y nombre del causante (alias)</label>
+                                <input type="text" class="nombre_causante" data-field="nombre_causante">
+                            </div>
+                            <div class="form-group">
+                                <label>Sexo del causante</label>
+                                <select class="sexo_causante" data-field="sexo_causante">
+                                    <option value="">Seleccione...</option>
+                                    <option value="NO_CONSTA">NO CONSTA</option>
+                                    <option value="OTRO">OTRO</option>
+                                    <option value="FEMENINO">FEMENINO</option>
+                                    <option value="MASCULINO">MASCULINO</option>
+                                    <option value="TRANS_F">TRANS F</option>
+                                    <option value="TRANS_M">TRANS M</option>
+                                    <option value="TRAVESTI">TRAVESTÍ</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Edad del causante</label>
+                                <select class="edad_causante" data-field="edad_causante">
+                                    <option value="">Seleccione...</option>
+                                    <option value="NO_CONSTA">NO CONSTA</option>
+                                    <script>for(let i=10;i<=100;i++) document.write(`<option value="${i}">${i} años</option>`);</script>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>DNI del causante</label>
+                                <input type="number" class="dni_causante" data-field="dni_causante">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Dirección del causante</label>
+                                <input type="text" class="direccion_causante" data-field="domicilio_causante">
+                            </div>
+                            <div class="form-group">
+                                <label>Situación procesal causante</label>
+                                <select class="situacion_causante" data-field="situacion_procesal_causante">
+                                    <option value="NO_CONSTA">NO CONSTA</option>
+                                    <option value="LIBRE">LIBRE</option>
+                                    <option value="APREHENDIDO">APREHENDIDO</option>
+                                    <option value="DETENIDO">DETENIDO</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Breve descripción del causante</label>
+                            <textarea class="descripcion_causante" data-field="descripcion_causante"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group" style="text-align: center; margin-top: 20px;">
+                    <button type="button" id="btn-agregar-causante" class="btn-admin-add" style="background: #4CAF50; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 16px;">+ Agregar Causante</button>
+                </div>
+            </div>
+
+            <!-- Tab 7: Allanamiento/Procedimiento -->
+            <div class="tab-content" id="tab-6">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Jurisdicción lugar allanado</label>
+                        <input type="text" id="jurisdiccion_allanamiento" name="jurisdiccion_allanamiento" list="jurisdiccion_allanamiento_list" autocomplete="off" placeholder="Buscar jurisdicción...">
+                        <datalist id="jurisdiccion_allanamiento_list"></datalist>
+                    </div>
+                    <div class="form-group">
+                        <label>Dependencia a cargo del allanamiento</label>
+                        <input type="text" id="dependencia_allanamiento" name="dependencia_allanamiento" list="dependencia_allanamiento_list" autocomplete="off" placeholder="Buscar dependencia...">
+                        <datalist id="dependencia_allanamiento_list"></datalist>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>ID del allanamiento</label>
+                        <input type="text" id="id_allanamiento" name="id_allanamiento" placeholder="Identificador único del allanamiento">
+                    </div>
+                    <div class="form-group">
+                        <label>Fecha del allanamiento</label>
+                        <input type="date" id="fecha_allanamiento" name="fecha_allanamiento">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Hora del allanamiento</label>
+                        <input type="time" id="hora_allanamiento" name="hora_allanamiento">
+                    </div>
+                    <div class="form-group">
+                        <label>Mes del allanamiento</label>
+                        <select id="mes_allanamiento" name="mes_allanamiento">
+                            <option value="">Seleccione...</option>
+                            <option value="ENERO">Enero</option><option value="FEBRERO">Febrero</option>
+                            <option value="MARZO">Marzo</option><option value="ABRIL">Abril</option>
+                            <option value="MAYO">Mayo</option><option value="JUNIO">Junio</option>
+                            <option value="JULIO">Julio</option><option value="AGOSTO">Agosto</option>
+                            <option value="SEPTIEMBRE">Septiembre</option><option value="OCTUBRE">Octubre</option>
+                            <option value="NOVIEMBRE">Noviembre</option><option value="DICIEMBRE">Diciembre</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Dirección del allanamiento</label>
+                        <input type="text" id="direccion_allanamiento" name="direccion_allanamiento">
+                    </div>
+                    <div class="form-group">
+                        <label>Detalle lugar del allanamiento</label>
+                        <select id="detalle_lugar_allanamiento" name="detalle_lugar_allanamiento">
+                            <option value="">Seleccione...</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Breve descripción allanamiento/procedimiento</label>
+                    <textarea id="descripcion_allanamiento" name="descripcion_allanamiento" maxlength="254"></textarea>
+                </div>
+            </div>
+
+            <!-- Tab 8: Elementos Secuestrados -->
+            <div class="tab-content" id="tab-7">
+                <div class="form-group">
+                    <label>Elemento secuestrado/encontrado <small style="color: #666; font-weight: normal;">(Presiona letras para filtrar)</small></label>
+                    <div class="checkbox-group" id="elementos-secuestrados-container" tabindex="0">
+                        <div class="checkbox-item"><input type="checkbox" disabled><label>Cargando...</label></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Detalle elementos secuestrados 1</label>
+                    <textarea id="detalle_elemento_secuestrado_1" name="detalle_elemento_secuestrado_1" maxlength="254"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Detalle elementos secuestrados 2</label>
+                    <textarea id="detalle_elemento_secuestrado_2" name="detalle_elemento_secuestrado_2" maxlength="254"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Detalle elementos secuestrados 3</label>
+                    <textarea id="detalle_elemento_secuestrado_3" name="detalle_elemento_secuestrado_3" maxlength="254"></textarea>
+                </div>
+            </div>
+
+            <div id="messages"></div>
+
+            <div class="actions">
+                <button type="button" class="btn btn-secondary" onclick="window.close()">Cancelar</button>
+                <button type="submit" class="btn btn-primary" id="btn-submit">
+                    <span id="btn-text">Guardar Hecho</span>
+                    <span id="btn-loading" style="display: none;"><div class="loading"></div></span>
+                </button>
+            </div>
+        </form>
+    </div>
+    <script>
+        // Variables globales
+        let currentTab = 0;
+        const tabs = document.querySelectorAll('.tab-content');
+        const tabButtons = document.querySelectorAll('.tab-button');
+        let dependenciasData = []; // Almacenar datos de dependencias para procesamiento
+
+        // Mapa de validación lugar → detalle_lugar
+        const VALIDACIONES_LUGAR_DETALLE = {
+            'VIVIENDA': ['CASA', 'DEPARTAMENTO', 'COUNTRY', 'COUNTRIES', 'EDIFICIO', 'PATIO', 'FONDO', 'GARAGE', 'COCHERA', 'TERRAZA', 'SOTANO', 'INTERIOR', 'EXTERIOR','HALL', 'GALERIA', 'PATIO', 'PENSION', 'KIOSKO', 'FINCA', 'CRIADERO', 'DESPENSA'],
+            'VIA_PUBLICA': ['CALLE', 'AVENIDA', 'ESQUINA', 'VEREDA', 'PLAZA', 'PLAZOLETA', 'PARQUE', 'PEATONAL', 'SEMAFORO', 'PARADA_DE_COLECTIVOS', 'ROTONDA', 'AUTOPISTA', 'RUTA', 'VIAS_FERREAS', 'BALDIO', 'DESCAMPADO', 'TERRENO_VALDIO', 'VENDEDOR/A_AMBULANTE', 'PARADA_DE_COLECTIVOS', 'AUTO RURAL', 'PARADOR'],
+            'COMERCIO': ['SUPERMERCADO', 'MINISERVICE', 'DESPENSA', 'DRUGSTORE', 'KIOSKO', 'FARMACIA', 'PANADERIA', 'CARNICERIA', 'VERDULERIA', 'FERRETERIA', 'CORRALON', 'LIBRERIA', 'MERCERIA', 'PINTURERIA', 'VETERINARIA', 'GOMERIA', 'ESTACION_DE_SERVICIO', 'LAVADERO_VEHICULOS', 'PELUQUERIA', 'JOYERIA/RELOJERIA', 'LOCAL_VENTA_DE_ARTICULOS_VARIOS', 'LOCAL_VENTA_DE_ELECTRONICA', 'LOCAL_VENTA_DE_INFORMATICA', 'LOCAL_VENTA_DE_REPUESTOS_AUTOMOTOR', 'LOCAL_VENTA_DE_REPUESTOS_MOTOVEHICULOS', 'LOCAL_VENTA-REPARACION_DE_CELULARES', 'LOCAL_VENTAS_DE_ROPA', 'HELADERIA', 'POLLERIA', 'ROTISERIA', 'RESTORANT', 'BAR', 'LOCAL_DE_COMIDAS_RAPIDAS', 'VIVERO', 'FORRAJERIA', 'SEXSHOP', 'ESTETICA', 'ZAPATERIA', 'TALLER', 'TALLER_MECANICO_DE_AUTOMOTORES', 'TALLER_MECANICO_DE_MOTOVEHICULOS', 'METALURGICA', 'CARPINTERIA', 'DESARMADERO', 'FRACCIONADORA', 'DISTRIBUIDORA', 'CONCESIONARIO_DE_AUTOMOTORES', 'CINE', 'TEATRO', 'CIRCO', 'LOCAL_BAILABLE', 'CASINO', 'SALON_DE_FIESTA', 'QUINIELA', 'ESTACIONAMIENTO', 'OFICINA', 'DEPOSITO', 'MERCOFRUT', 'MERCADO_EN_GENERAL', 'GIMNASIO', 'SHOPPING', 'PARADOR', 'GALERIA', 'CYBER_CAFE', 'PAGO_FACIL', 'RAPIPAGO', 'COCHERA', 'CAJERO_AUTOMATICO', 'CAJERO'],
+            'ESTABLECIMIENTO_EDUCATIVO_PUBLICO': ['ESCUELA_PRIMARIA', 'ESCUELA_SECUNDARIA', 'ESCUELA_TECNICA', 'ESCUELA_ESPECIAL', 'ESCUELA_DE_OFICIOS', 'COLEGIO_PRIMARIO', 'COLEGIO_SECUNDARIO', 'JARDIN_DE_INFANTES', 'UNIVERSIDAD', 'INSTITUTO', 'ESTACIONAMIENTO', 'PATIO'],
+            'ESTABLECIMIENTO_EDUCATIVO_PRIVADO': ['ESCUELA_PRIMARIA', 'ESCUELA_SECUNDARIA', 'ESCUELA_TECNICA', 'ESCUELA_ESPECIAL', 'ESCUELA_DE_OFICIOS', 'COLEGIO_PRIMARIO', 'COLEGIO_SECUNDARIO', 'JARDIN_DE_INFANTES', 'UNIVERSIDAD', 'INSTITUTO', 'ESTACIONAMIENTO', 'PATIO'],
+            'ESTABLECIMIENTO_PUBLICO_SALUD': ['HOSPITAL', 'CLINICA', 'SANATORIO', 'MATERNIDAD', 'CAPS', 'CENTRO_MEDICO', 'CONSULTORIO', 'CONSULTORIO_ODONTOLOGICO', 'GERIATRICO', 'ESTACIONAMIENTO', 'PATIO'],
+            'ESTABLECIMIENTO_PRIVADO_DE_SALUD': ['HOSPITAL', 'CLINICA', 'SANATORIO', 'MATERNIDAD', 'CAPS', 'CENTRO_MEDICO', 'CONSULTORIO', 'CONSULTORIO_ODONTOLOGICO', 'GERIATRICO', 'ESTACIONAMIENTO', 'PATIO'],
+            'OFICINA': ['OFICINA', 'CONSULTORIO', 'ESCRIBANIA', 'OBRA_SOCIAL', 'SEGUROS', 'FUNDACION', 'MUNICIPALIDAD', 'SEDE_POLITICA'],
+            'BANCO': ['CAJERO_AUTOMATICO', 'CAJERO', 'OFICINA', 'ESTACIONAMIENTO'],
+            'LUGAR_DE_ESPARCIMIENTO': ['PLAZA', 'PARQUE', 'CANCHA'],
+            'HOTEL': ['HOTEL', 'HOSTEL', 'HOSTAL', 'HOTEL_TRANSITORIO', 'ESTACIONAMIENTO'],
+            'TRANSPORTE_PUBLICO_DE_PASAJEROS': ['COLECTIVO', 'TAXI', 'UBER'],
+            'TRANSPORTE_OTROS': ['DELIVERY', 'TAXI', 'UBER','COLECTIVO', 'AUTO RURAL', 'VIAS_FERREAS'],
+            'EDIFICIO': ['EDIFICIO', 'HOTEL', 'DEPARTAMENTO', 'HALL', 'TERRAZA', 'SOTANO', 'COCHERA', 'GALERIA', 'PATIO', 'ESTACIONAMIENTO', 'OFICINA', 'GARAGE'],
+            'OBRAS_EN_CONSTRUCCION': null,
+            'ESTABLECIMIENTO_PUBLICO': ['CARCEL_PENAL', 'HOGAR_DE_MENORES', 'COMEDORES', 'IGLESIA', 'IGLESIA_CATOLICA', 'PARROQUIA', 'TEMPLO_EVANGELISTA', 'MUSEO', 'CIC', 'CEMENTERIO', 'COMPLEJO','DEPOSITO', 'TERMINAL_DE_OMNIBUS', 'FUNDACION', 'VETERINARIA', 'OFICINA', 'TALLER', 'MUNICIPALIDAD'],
+            'ESTABLECIMIENTO_PRIVADO': ['CARCEL_PENAL','FRACCIONADORA', 'HOGAR_DE_MENORES', 'COMEDORES', 'IGLESIA', 'IGLESIA_CATOLICA', 'PARROQUIA', 'TEMPLO_EVANGELISTA', 'MUSEO', 'CIC', 'CEMENTERIO', 'CLUB', 'GIMNASIO', 'CANCHA', 'LOCAL_BAILABLE', 'CASINO', 'SALON_DE_FIESTA', 'COMPLEJO', 'PARQUE_INDUSTRIAL', 'COMPLEJO','DEPOSITO', 'GALPON', 'ESTACIONAMIENTO', 'COCHERA', 'HOSTEL', 'HOSTAL', 'CONSTRUCTORA', 'FUNDACION', 'VETERINARIA', 'OFICINA', 'TALLER', 'LAVADERO_VEHICULOS'],
+            'CAMPO': ['FINCA', 'CRIADERO', 'CASA', 'INGENIO', 'CRIADERO', 'CANAVERAL', 'POZO_DE_AGUA', 'SILO', 'DESCAMPADO', 'BALDIO', 'TERRENO_PRIVADO'],
+            'PREDIO': ['FINCA', 'TERRENO_PRIVADO', 'COMPLEJO', 'MUNICIPALIDAD', 'DEPOSITO', 'INGENIO', 'CRIADERO', 'CANAVERAL', 'POZO_DE_AGUA', 'SILO', 'DESCAMPADO', 'BALDIO', 'TALLER', 'TALLER_MECANICO_DE_AUTOMOTORES', 'TALLER_MECANICO_DE_MOTOVEHICULOS', 'METALURGICA', 'CARPINTERIA', 'DESARMADERO', 'FRACCIONADORA', 'DISTRIBUIDORA', 'CONCESIONARIO_DE_AUTOMOTORES', 'VENDEDOR/A_AMBULANTE', 'VIAS_FERREAS'],
+            'LUGAR_PUBLICO': ['PLAZA', 'PARQUE', 'PLAZOLETA', 'PEATONAL', 'GALERIA', 'CLUB', 'PARADOR']
+        };
+
+        // Mapa de validación delito → modus operandi
+        const VALIDACIONES_DELITO_MODUS = {
+            '010-ROBO': ['ARREBATO', 'ROBO_MOTOVEHICULO','ROBO_TRANSFORMADORES_(EDET)', 'ROBO_AUTOMOTOR', 'PIRANA (4 O MAS DELINCUENTES)', 'CLAVERO_AUTOS', 'BOQUETERO', 'ROMPE_VIDRIO', 'OPORTUNISTA', 'ESCRUCHE', 'SALIDERA'],
+            '020-TENTATIVAS_DE_ROBO': ['ARREBATO', 'ROBO_MOTOVEHICULO', 'ROBO_TRANSFORMADORES_(EDET)', 'ROBO_AUTOMOTOR', 'PIRANA (4 O MAS DELINCUENTES)', 'CLAVERO_AUTOS', 'BOQUETERO', 'ROMPE_VIDRIO', 'OPORTUNISTA', 'ESCRUCHE', 'SALIDERA'],
+            '030-ROBO_AGRAVADO': ['ASALTANTE', 'ASALTANTES_EN_BANDA', 'ENTRADERA', 'ARIETE'],
+            '040-TENTATIVA_DE_ROBO_AGRAVADO': ['ASALTANTE', 'ASALTANTES_EN_BANDA', 'ENTRADERA', 'ARIETE'],
+            '050-HURTO': ['PUNGA', 'MECHERA', 'OPORTUNISTA', 'HURTO_MOTOVEHICULO', 'HURTO_AUTOMOTOR', 'ESCALAMIENTO', 'INHIBIDOR_ALARMAS', 'VIUDA_NEGRA'],
+            '060-TENTATIVA_DE_HURTO': ['PUNGA', 'MECHERA', 'OPORTUNISTA', 'HURTO_MOTOVEHICULO', 'HURTO_AUTOMOTOR', 'ESCALAMIENTO', 'INHIBIDOR_ALARMAS', 'VIUDA_NEGRA'],
+            '070-189_bis': ['PORTACION_DE_ARMAS'],
+            '120-HALLAZGO': [], // Sin modus operandi
+            '160-ESTAFA': ['CUENTO_DEL_TIO', 'ESTAFA_BANCARIA', 'ESTAFA_INFORMATICA', 'ESTAFA_TELEFONICA', 'SUPLANTACION_DE_IDENTIDAD', 'PHISHING', 'FALSIFICACION_DE_MONEDA', 'CLONACION_DE_TARJETA_(SCREAMING)'],
+            '170-TENTATIVA_DE_ESTAFA': ['CUENTO_DEL_TIO', 'ESTAFA_BANCARIA', 'ESTAFA_INFORMATICA', 'ESTAFA_TELEFONICA', 'SUPLANTACION_DE_IDENTIDAD', 'PHISHING', 'FALSIFICACION_DE_MONEDA', 'CLONACION_DE_TARJETA_(SCREAMING)'],
+            // Mantener las versiones sin prefijo por compatibilidad
+            'HURTO': ['PUNGA', 'MECHERA', 'OPORTUNISTA', 'HURTO_MOTOVEHICULO', 'HURTO_AUTOMOTOR', 'ESCALAMIENTO', 'INHIBIDOR_ALARMAS', 'VIUDA_NEGRA'],
+            'TENTATIVA_DE_HURTO': ['PUNGA', 'MECHERA', 'OPORTUNISTA', 'HURTO_MOTOVEHICULO', 'HURTO_AUTOMOTOR', 'ESCALAMIENTO', 'INHIBIDOR_ALARMAS', 'VIUDA_NEGRA'],
+            'TENTATIVAS_DE_HURTO': ['PUNGA', 'MECHERA', 'OPORTUNISTA', 'HURTO_MOTOVEHICULO', 'HURTO_AUTOMOTOR', 'ESCALAMIENTO', 'INHIBIDOR_ALARMAS', 'VIUDA_NEGRA'],
+            'ROBO': ['ARREBATO', 'ROBO_MOTOVEHICULO','ROBO_TRANSFORMADORES_(EDET)', 'ROBO_AUTOMOTOR', 'PIRANA (4 O MAS DELINCUENTES)', 'CLAVERO_AUTOS', 'BOQUETERO', 'ROMPE_VIDRIO', 'OPORTUNISTA', 'ESCRUCHE', 'SALIDERA'],
+            'TENTATIVA_DE_ROBO': ['ARREBATO', 'ROBO_MOTOVEHICULO', 'ROBO_TRANSFORMADORES_(EDET)', 'ROBO_AUTOMOTOR', 'PIRANA (4 O MAS DELINCUENTES)', 'CLAVERO_AUTOS', 'BOQUETERO', 'ROMPE_VIDRIO', 'OPORTUNISTA', 'ESCRUCHE', 'SALIDERA'],
+            'TENTATIVAS_DE_ROBO': ['ARREBATO', 'ROBO_MOTOVEHICULO', 'ROBO_TRANSFORMADORES_(EDET)', 'ROBO_AUTOMOTOR', 'PIRANA (4 O MAS DELINCUENTES)', 'CLAVERO_AUTOS', 'BOQUETERO', 'ROMPE_VIDRIO', 'OPORTUNISTA', 'ESCRUCHE', 'SALIDERA'],
+            'ROBO_AGRAVADO': ['ASALTANTE', 'ASALTANTES_EN_BANDA', 'ENTRADERA', 'ARIETE'],
+            'TENTATIVA_DE_ROBO_AGRAVADO': ['ASALTANTE', 'ASALTANTES_EN_BANDA', 'ENTRADERA', 'ARIETE'],
+            'TENTATIVAS_DE_ROBO_AGRAVADO': ['ASALTANTE', 'ASALTANTES_EN_BANDA', 'ENTRADERA', 'ARIETE']
+        };
+
+        // Mapa de franjas horarias
+        const FRANJAS_HORARIAS = {
+            'MADRUGADA': { inicio: '00:00', fin: '04:59' },
+            'MANANA': { inicio: '05:00', fin: '08:59' },
+            'VESPERTINA': { inicio: '09:00', fin: '12:59' },
+            'SIESTA': { inicio: '13:00', fin: '16:59' },
+            'TARDE': { inicio: '17:00', fin: '19:59' },
+            'NOCHE': { inicio: '20:00', fin: '23:59' }
+        };
+
+        // Función para inicializar detalle lugar allanamiento con todas las opciones
+        function inicializarDetalleLugarAllanamiento() {
+            const detalleSelect = document.getElementById('detalle_lugar_allanamiento');
+            if (!detalleSelect) return;
+
+            // Obtener todas las opciones únicas
+            const todasLasOpciones = new Set();
+            Object.values(VALIDACIONES_LUGAR_DETALLE).forEach(detalles => {
+                if (detalles && Array.isArray(detalles)) {
+                    detalles.forEach(detalle => todasLasOpciones.add(detalle));
+                }
+            });
+
+            // Limpiar opciones actuales excepto la primera
+            detalleSelect.innerHTML = '<option value="">Seleccione...</option>';
+
+            // Agregar todas las opciones ordenadas
+            Array.from(todasLasOpciones).sort().forEach(detalle => {
+                const option = document.createElement('option');
+                option.value = detalle;
+                option.textContent = detalle;
+                detalleSelect.appendChild(option);
+            });
+
+            // Agregar "OTRO" al final
+            const optionOtro = document.createElement('option');
+            optionOtro.value = 'OTRO';
+            optionOtro.textContent = 'OTRO';
+            detalleSelect.appendChild(optionOtro);
+        }
+
+        // Función para inicializar detalle lugar hecho con todas las opciones
+        function inicializarDetalleLugarHecho() {
+            const detalleSelect = document.getElementById('detalle_lugar_hecho');
+            if (!detalleSelect) return;
+
+            // Obtener todas las opciones únicas
+            const todasLasOpciones = new Set();
+            Object.values(VALIDACIONES_LUGAR_DETALLE).forEach(detalles => {
+                if (detalles && Array.isArray(detalles)) {
+                    detalles.forEach(detalle => todasLasOpciones.add(detalle));
+                }
+            });
+
+            // Limpiar opciones actuales excepto la primera
+            detalleSelect.innerHTML = '<option value="">Seleccione...</option>';
+
+            // Agregar todas las opciones ordenadas
+            Array.from(todasLasOpciones).sort().forEach(detalle => {
+                const option = document.createElement('option');
+                option.value = detalle;
+                option.textContent = detalle;
+                detalleSelect.appendChild(option);
+            });
+
+            // Agregar "OTRO" al final
+            const optionOtro = document.createElement('option');
+            optionOtro.value = 'OTRO';
+            optionOtro.textContent = 'OTRO';
+            detalleSelect.appendChild(optionOtro);
+        }
+
+        // Función para actualizar detalle del lugar basado en lugar seleccionado
+        function actualizarDetalleLugar(lugarSelectId, detalleSelectId) {
+            const lugarSelect = document.getElementById(lugarSelectId);
+            const detalleSelect = document.getElementById(detalleSelectId);
+            const lugarSeleccionado = lugarSelect.value;
+
+            // Limpiar opciones actuales
+            detalleSelect.innerHTML = '<option value="">Seleccione...</option>';
+
+            if (!lugarSeleccionado) {
+                // Si no hay lugar seleccionado, mostrar todas las opciones disponibles
+                const todasLasOpciones = new Set();
+                Object.values(VALIDACIONES_LUGAR_DETALLE).forEach(detalles => {
+                    if (detalles && Array.isArray(detalles)) {
+                        detalles.forEach(detalle => todasLasOpciones.add(detalle));
+                    }
+                });
+
+                // Agregar opción "OTRO" al final
+                todasLasOpciones.add('OTRO');
+
+                Array.from(todasLasOpciones).sort().forEach(detalle => {
+                    const option = document.createElement('option');
+                    option.value = detalle;
+                    option.textContent = detalle;
+                    detalleSelect.appendChild(option);
+                });
+                return;
+            }
+
+            // Obtener detalles válidos para el lugar seleccionado
+            const detallesValidos = VALIDACIONES_LUGAR_DETALLE[lugarSeleccionado];
+
+            if (!detallesValidos || detallesValidos.length === 0) {
+                // Si no hay detalles válidos, mostrar "OTRO"
+                const option = document.createElement('option');
+                option.value = 'OTRO';
+                option.textContent = 'OTRO';
+                detalleSelect.appendChild(option);
+                return;
+            }
+
+            // Agregar detalles válidos
+            detallesValidos.forEach(detalle => {
+                const option = document.createElement('option');
+                option.value = detalle;
+                option.textContent = detalle;
+                detalleSelect.appendChild(option);
+            });
+
+            // Agregar "OTRO" al final
+            const optionOtro = document.createElement('option');
+            optionOtro.value = 'OTRO';
+            optionOtro.textContent = 'OTRO';
+            detalleSelect.appendChild(optionOtro);
+        }
+
+        // Función para cambiar de tab
+        function showTab(tabIndex) {
+            tabs.forEach(tab => tab.classList.remove('active'));
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+            tabs[tabIndex].classList.add('active');
+            tabButtons[tabIndex].classList.add('active');
+            currentTab = tabIndex;
+        }
+
+        // Obtener coordenadas
+        const urlParams = new URLSearchParams(window.location.search);
+        const lat = parseFloat(urlParams.get('lat'));
+        const lng = parseFloat(urlParams.get('lng'));
+        document.getElementById('coords-display').textContent = `Coordenadas: Lat ${lat.toFixed(6)}, Lng ${lng.toFixed(6)}`;
+
+        // Cargar dependencias
+        async function cargarDependencias() {
+            try {
+                const response = await fetch('http://localhost:3001/api/mapa/dependencias-registro');
+                const dependencias = await response.json();
+                dependenciasData = dependencias; // Guardar para procesamiento posterior
+
+                const datalists = [
+                    { inputId: 'jurisdiccion_hecho', datalistId: 'jurisdiccion_hecho_list' },
+                    { inputId: 'dependencia_interviniente', datalistId: 'dependencia_interviniente_list' },
+                    { inputId: 'jurisdiccion_allanamiento', datalistId: 'jurisdiccion_allanamiento_list' },
+                    { inputId: 'dependencia_allanamiento', datalistId: 'dependencia_allanamiento_list' }
+                ];
+
+                datalists.forEach(({ inputId, datalistId }) => {
+                    const datalist = document.getElementById(datalistId);
+                    datalist.innerHTML = '';
+                    dependencias.forEach(dep => {
+                        const option = document.createElement('option');
+                        option.value = dep.nombre; // Mostrar nombre en el datalist
+                        option.setAttribute('data-id', dep.id); // Guardar ID
+                        option.setAttribute('data-tipo', dep.tipo); // Guardar tipo
+                        datalist.appendChild(option);
+                    });
+
+                    // Agregar validación al input
+                    const input = document.getElementById(inputId);
+                    input.addEventListener('blur', function() {
+                        const valor = this.value.trim();
+                        if (valor && !dependencias.some(dep => dep.nombre === valor)) {
+                            // Si el valor no es válido, limpiar el campo
+                            this.value = '';
+                            this.setCustomValidity('Seleccione una opción válida de la lista');
+                        } else {
+                            this.setCustomValidity('');
+                        }
+                    });
+
+                    input.addEventListener('input', function() {
+                        this.setCustomValidity('');
+                    });
+                });
+            } catch (error) {
+                console.error('Error dependencias:', error);
+            }
+        }
+
+        // Cargar delitos
+        async function cargarDelitos() {
+            try {
+                const response = await fetch('http://localhost:3001/api/mapa/delitos');
+                const delitos = await response.json();
+                const select = document.getElementById('delito_cometido');
+                select.innerHTML = '<option value="">Seleccione...</option>';
+                delitos.forEach(delito => {
+                    const option = document.createElement('option');
+                    option.value = delito;
+                    // Mostrar solo la parte después del último guion
+                    option.textContent = delito.split('-').pop();
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error delitos:', error);
+            }
+        }
+
+        // Cargar elementos
+        async function cargarElementosSustraidos() {
+            try {
+                const response = await fetch('http://localhost:3001/api/mapa/elementos-sustraidos');
+                const elementos = await response.json();
+                const container = document.getElementById('elementos-sustraidos-container');
+                container.innerHTML = '';
+
+                // Almacenar todos los elementos para filtrado
+                container._todosLosElementos = elementos;
+
+                elementos.forEach((elemento, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'checkbox-item';
+                    div.setAttribute('data-elemento', elemento.toLowerCase());
+                    div.innerHTML = `<input type="checkbox" id="elem_${index}" name="elemento_sustraido[]" value="${elemento}"><label for="elem_${index}">${elemento}</label>`;
+                    container.appendChild(div);
+                });
+
+                // Agregar funcionalidad de búsqueda por teclado
+                let filtroActual = '';
+                container.addEventListener('keydown', function(e) {
+                    // Solo procesar letras y números
+                    if (e.key.length === 1 && e.key.match(/[a-zA-Z0-9]/)) {
+                        filtroActual += e.key.toLowerCase();
+                        filtrarElementos(container, filtroActual);
+
+                        // Resetear filtro después de 2 segundos de inactividad
+                        clearTimeout(container._filtroTimeout);
+                        container._filtroTimeout = setTimeout(() => {
+                            filtroActual = '';
+                            mostrarTodosLosElementos(container);
+                        }, 10000);
+                    } else if (e.key === 'Backspace') {
+                        filtroActual = filtroActual.slice(0, -1);
+                        if (filtroActual === '') {
+                            mostrarTodosLosElementos(container);
+                        } else {
+                            filtrarElementos(container, filtroActual);
+                        }
+                        clearTimeout(container._filtroTimeout);
+                        container._filtroTimeout = setTimeout(() => {
+                            filtroActual = '';
+                            mostrarTodosLosElementos(container);
+                        }, 10000);
+                    } else if (e.key === 'Escape') {
+                        filtroActual = '';
+                        mostrarTodosLosElementos(container);
+                        clearTimeout(container._filtroTimeout);
+                    }
+                });
+
+                // Función para filtrar elementos
+                function filtrarElementos(container, filtro) {
+                    const items = container.querySelectorAll('.checkbox-item');
+                    items.forEach(item => {
+                        const elemento = item.getAttribute('data-elemento');
+                        if (elemento.startsWith(filtro)) {
+                            item.style.display = 'flex';
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+                }
+
+                // Función para mostrar todos los elementos
+                function mostrarTodosLosElementos(container) {
+                    const items = container.querySelectorAll('.checkbox-item');
+                    items.forEach(item => {
+                        item.style.display = 'flex';
+                    });
+                }
+
+            } catch (error) {
+                console.error('Error elementos sustraídos:', error);
+            }
+        }
+
+        // Event listener para agregar elemento sustraído personalizado
+        document.getElementById('btn-agregar-elemento-sustraido').addEventListener('click', function() {
+            const input = document.getElementById('nuevo-elemento-sustraido');
+            const valor = input.value.trim();
+            if (valor) {
+                const container = document.getElementById('elementos-sustraidos-container');
+                const index = container.children.length; // Usar el número de hijos como índice único
+                const div = document.createElement('div');
+                div.className = 'checkbox-item';
+                div.setAttribute('data-elemento', valor.toLowerCase());
+                div.innerHTML = `<input type="checkbox" id="elem_custom_${index}" name="elemento_sustraido[]" value="${valor}" checked><label for="elem_custom_${index}">${valor}</label>`;
+                container.appendChild(div);
+                input.value = ''; // Limpiar el input
+            }
+        });
+
+        // Permitir agregar con Enter
+        document.getElementById('nuevo-elemento-sustraido').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('btn-agregar-elemento-sustraido').click();
+            }
+        });
+
+        // Funciones para manejar causantes dinámicos
+        let causanteIndex = 1; // Empieza en 1 porque ya hay uno
+
+        function agregarCausante() {
+            const container = document.getElementById('causantes-container');
+            const template = container.querySelector('.causante-block').cloneNode(true);
+            const index = causanteIndex++;
+
+            // Actualizar el índice del bloque
+            template.setAttribute('data-index', index);
+            template.querySelector('h4').innerHTML = `Causante ${index + 1} <button type="button" class="btn-remove-causante" onclick="removerCausante(${index})" style="float: right; background: #f44336; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer;">-</button>`;
+
+            // Limpiar valores de los inputs
+            template.querySelectorAll('input[type="text"], input[type="number"], textarea, select').forEach(el => el.value = '');
+            template.querySelectorAll('input[type="checkbox"]').forEach(el => el.checked = false);
+
+            container.appendChild(template);
+        }
+
+        function removerCausante(index) {
+            const container = document.getElementById('causantes-container');
+            const blocks = container.querySelectorAll('.causante-block');
+            if (blocks.length > 1) { // Mantener al menos uno
+                const blockToRemove = container.querySelector(`.causante-block[data-index="${index}"]`);
+                if (blockToRemove) {
+                    blockToRemove.remove();
+                    // Reindexar los restantes
+                    const remainingBlocks = container.querySelectorAll('.causante-block');
+                    remainingBlocks.forEach((block, i) => {
+                        block.setAttribute('data-index', i);
+                        block.querySelector('h4').innerHTML = `Causante ${i + 1} <button type="button" class="btn-remove-causante" onclick="removerCausante(${i})" style="float: right; background: #f44336; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer;">-</button>`;
+                    });
+                    causanteIndex = remainingBlocks.length;
+                }
+            }
+        }
+
+        // Event listener para agregar causante
+        document.getElementById('btn-agregar-causante').addEventListener('click', agregarCausante);
+
+        async function cargarElementosSecuestrados() {
+            try {
+                const response = await fetch('http://localhost:3001/api/mapa/elementos-sustraidos');
+                const elementos = await response.json();
+                const container = document.getElementById('elementos-secuestrados-container');
+                container.innerHTML = '';
+
+                // Almacenar todos los elementos para filtrado
+                container._todosLosElementos = elementos;
+
+                elementos.forEach((elemento, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'checkbox-item';
+                    div.setAttribute('data-elemento', elemento.toLowerCase());
+                    div.innerHTML = `<input type="checkbox" id="elem_sec_${index}" name="elemento_secuestrado[]" value="${elemento}"><label for="elem_sec_${index}">${elemento}</label>`;
+                    container.appendChild(div);
+                });
+
+                // Agregar funcionalidad de búsqueda por teclado
+                let filtroActual = '';
+                container.addEventListener('keydown', function(e) {
+                    // Solo procesar letras y números
+                    if (e.key.length === 1 && e.key.match(/[a-zA-Z0-9]/)) {
+                        filtroActual += e.key.toLowerCase();
+                        filtrarElementos(container, filtroActual);
+
+                        // Resetear filtro después de 2 segundos de inactividad
+                        clearTimeout(container._filtroTimeout);
+                        container._filtroTimeout = setTimeout(() => {
+                            filtroActual = '';
+                            mostrarTodosLosElementos(container);
+                        }, 2000);
+                    } else if (e.key === 'Backspace') {
+                        filtroActual = filtroActual.slice(0, -1);
+                        if (filtroActual === '') {
+                            mostrarTodosLosElementos(container);
+                        } else {
+                            filtrarElementos(container, filtroActual);
+                        }
+                        clearTimeout(container._filtroTimeout);
+                        container._filtroTimeout = setTimeout(() => {
+                            filtroActual = '';
+                            mostrarTodosLosElementos(container);
+                        }, 2000);
+                    } else if (e.key === 'Escape') {
+                        filtroActual = '';
+                        mostrarTodosLosElementos(container);
+                        clearTimeout(container._filtroTimeout);
+                    }
+                });
+
+                // Función para filtrar elementos
+                function filtrarElementos(container, filtro) {
+                    const items = container.querySelectorAll('.checkbox-item');
+                    items.forEach(item => {
+                        const elemento = item.getAttribute('data-elemento');
+                        if (elemento.startsWith(filtro)) {
+                            item.style.display = 'flex';
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+                }
+
+                // Función para mostrar todos los elementos
+                function mostrarTodosLosElementos(container) {
+                    const items = container.querySelectorAll('.checkbox-item');
+                    items.forEach(item => {
+                        item.style.display = 'flex';
+                    });
+                }
+
+            } catch (error) {
+                console.error('Error elementos secuestrados:', error);
+            }
+        }
+
+        // Event listeners
+        document.getElementById('delito_cometido').addEventListener('change', function() {
+            const delito = this.value;
+            const select = document.getElementById('modus_operandi');
+
+            // Limpiar opciones actuales
+            select.innerHTML = '<option value="">Seleccione...</option>';
+
+            if (!delito) {
+                return;
+            }
+
+            // Obtener modus operandi válidos para el delito seleccionado
+            const modusValidos = VALIDACIONES_DELITO_MODUS[delito];
+
+            if (!modusValidos || modusValidos.length === 0) {
+                // Si no hay modus válidos, mostrar mensaje
+                const option = document.createElement('option');
+                option.value = '';
+                option.textContent = 'No hay modus operandi definidos para este delito';
+                option.disabled = true;
+                select.appendChild(option);
+                return;
+            }
+
+            // Agregar modus operandi válidos
+            modusValidos.forEach(modus => {
+                const option = document.createElement('option');
+                option.value = modus;
+                option.textContent = modus;
+                select.appendChild(option);
+            });
+        });
+
+        // Event listener para filtrar detalle del lugar cuando cambia el lugar
+        document.getElementById('lugar_hecho').addEventListener('change', function() {
+            actualizarDetalleLugar('lugar_hecho', 'detalle_lugar_hecho');
+        });
+
+        // Submit form
+        document.getElementById('form-agregar-hecho').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btnSubmit = document.getElementById('btn-submit');
+            const btnText = document.getElementById('btn-text');
+            const btnLoading = document.getElementById('btn-loading');
+            const messages = document.getElementById('messages');
+
+            btnSubmit.disabled = true;
+            btnText.style.display = 'none';
+            btnLoading.style.display = 'inline-block';
+            messages.innerHTML = '';
+
+            try {
+                const formData = new FormData(this);
+                const data = Object.fromEntries(formData);
+
+                // Procesar arrays
+                const arrayFields = ['resuelto_por', 'vehiculos_utilizados', 'arma_utilizada', 'elemento_sustraido', 'elemento_secuestrado'];
+                arrayFields.forEach(field => {
+                    if (data[field]) {
+                        data[field] = Array.isArray(data[field]) ? data[field] : [data[field]];
+                    } else {
+                        data[field] = null;
+                    }
+                });
+
+                // Recopilar causantes
+                data.causantes = [];
+                const causanteBlocks = document.querySelectorAll('.causante-block');
+                causanteBlocks.forEach(block => {
+                    const causante = {};
+                    block.querySelectorAll('[data-field]').forEach(el => {
+                        const field = el.getAttribute('data-field');
+                        if (el.type === 'checkbox') {
+                            const checkedBoxes = block.querySelectorAll(`[data-field="${field}"]:checked`);
+                            causante[field] = Array.from(checkedBoxes).map(cb => cb.value);
+                        } else {
+                            causante[field] = el.value.trim() || null;
+                        }
+                    });
+                    // Resolver alias_causante si es nombre
+                    if (causante.nombre_causante) {
+                        causante.alias_causante = causante.nombre_causante;
+                    }
+                    data.causantes.push(causante);
+                });
+
+                data.coord_x = lng;
+                data.coord_y = lat;
+
+                // Procesar jurisdicciones
+                const procesarJurisdiccion = (inputId, dataKey) => {
+                    const input = document.getElementById(inputId);
+                    const nombreSeleccionado = input.value.trim();
+
+                    if (nombreSeleccionado) {
+                        // Buscar la dependencia por nombre
+                        const dependencia = dependenciasData.find(dep => dep.nombre === nombreSeleccionado);
+                        if (dependencia) {
+                            if (dependencia.tipo === 'DEPENDENCIA_ADICIONAL') {
+                                data[dataKey.replace('_id', '')] = dependencia.nombre;
+                                data[dataKey] = null;
+                            } else {
+                                data[dataKey] = dependencia.id;
+                            }
+                        } else {
+                            // Si no se encuentra, intentar parsear como ID numérico
+                            data[dataKey] = parseInt(nombreSeleccionado) || null;
+                        }
+                    } else {
+                        data[dataKey] = null;
+                    }
+                };
+
+                procesarJurisdiccion('jurisdiccion_hecho', 'id_jurisdiccion_hecho');
+                procesarJurisdiccion('dependencia_interviniente', 'id_dependencia_interviniente');
+                procesarJurisdiccion('jurisdiccion_allanamiento', 'id_jurisdiccion_allanamiento');
+                procesarJurisdiccion('dependencia_allanamiento', 'id_dependencia_allanamiento');
+
+                Object.keys(data).forEach(key => {
+                    if (data[key] === '') data[key] = null;
+                });
+
+                console.log('Enviando:', data);
+
+                const response = await fetch('http://localhost:3001/api/registros', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    messages.innerHTML = '<div class="success-message">✅ Hecho registrado exitosamente</div>';
+                    if (window.opener) {
+                        window.opener.postMessage({ type: 'HECHO_AGREGADO', data: result }, '*');
+                    }
+                    setTimeout(() => window.close(), 2000);
+                } else {
+                    throw new Error(result.error || 'Error al guardar');
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                messages.innerHTML = `<div class="error-message">❌ Error: ${error.message}</div>`;
+            } finally {
+                btnSubmit.disabled = false;
+                btnText.style.display = 'inline';
+                btnLoading.style.display = 'none';
+            }
+        });
+
+        // Función para calcular mes y día del delito automáticamente
+        function calcularFechaDelito() {
+            const fechaInput = document.getElementById('fecha_delito');
+            const mesSelect = document.getElementById('mes_delito');
+            const diaSelect = document.getElementById('dia_delito');
+
+            if (fechaInput.value) {
+                const fecha = new Date(fechaInput.value);
+                const mes = fecha.getMonth();
+                const dia = fecha.getDate();
+
+                // Meses en español
+                const meses = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO',
+                              'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
+
+                // Días de la semana
+                const dias = ['DOMINGO', 'LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO'];
+
+                mesSelect.value = meses[mes];
+                diaSelect.value = dias[fecha.getDay()];
+            }
+        }
+
+        // Función para calcular franja horaria automáticamente
+        function calcularFranjaHoraria() {
+            const horaInput = document.getElementById('hora_delito');
+            const franjaSelect = document.getElementById('franja_horaria');
+
+            if (horaInput.value) {
+                const [horaStr] = horaInput.value.split(':');
+                const hora = parseInt(horaStr);
+
+                let franja = '';
+                if (hora >= 0 && hora < 6) franja = 'MADRUGADA';
+                else if (hora >= 6 && hora < 9) franja = 'MANANA';
+                else if (hora >= 9 && hora < 13) franja = 'VESPERTINA';
+                else if (hora >= 13 && hora < 17) franja = 'SIESTA';
+                else if (hora >= 17 && hora < 20) franja = 'TARDE';
+                else if (hora >= 20 && hora < 24) franja = 'NOCHE';
+
+                franjaSelect.value = franja;
+            }
+        }
+
+        // Event listeners para cálculo automático
+        document.getElementById('fecha_delito').addEventListener('change', calcularFechaDelito);
+        document.getElementById('hora_delito').addEventListener('change', calcularFranjaHoraria);
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            cargarDependencias();
+            cargarDelitos();
+            cargarElementosSustraidos();
+            cargarElementosSecuestrados();
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('fecha_delito').value = today;
+            document.getElementById('fecha_allanamiento').value = today;
+
+            // Calcular valores iniciales
+            calcularFechaDelito();
+            calcularFranjaHoraria();
+
+        // Inicializar detalle del lugar con todas las opciones (se filtra cuando cambia lugar_hecho)
+            actualizarDetalleLugar('lugar_hecho', 'detalle_lugar_hecho');
+            
+            // Inicializar detalle lugar allanamiento con todas las opciones
+            inicializarDetalleLugarAllanamiento();
+
+            // Inicializar corrector ortográfico
+            inicializarCorrectorOrtografico();
+        });
+
+
+    </script>
+</body>
+</html>

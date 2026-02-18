@@ -1,0 +1,84 @@
+/* ========== ESTILOS PARA GEOCODIFICADOR - TEMA OSCURO ========== */
+.leaflet-control-geocoder {
+  background: var(--color-card) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+  border: 1px solid rgba(212, 160, 23, 0.3) !important;
+}
+
+.leaflet-control-geocoder-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.leaflet-control-geocoder input {
+  padding: 0.6rem 1rem !important;
+  border: 2px solid rgba(212, 160, 23, 0.3) !important;
+  border-radius: 6px !important;
+  font-size: 1rem !important;
+  width: 280px !important;
+  transition: all 0.3s ease !important;
+  background: var(--color-superficie) !important;
+  color: var(--color-texto) !important;
+}
+
+.leaflet-control-geocoder input:focus {
+  outline: none !important;
+  border-color: var(--color-dorado) !important;
+  box-shadow: 0 0 10px rgba(212, 160, 23, 0.3) !important;
+}
+
+.leaflet-control-geocoder button {
+  background: linear-gradient(
+    135deg,
+    var(--color-dorado) 0%,
+    #e6c561 100%
+  ) !important;
+  color: #1a1a1a !important;
+  border: none !important;
+  padding: 0.6rem 1rem !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+  font-weight: 700 !important;
+  transition: all 0.3s ease !important;
+}
+
+.leaflet-control-geocoder button:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 4px 12px rgba(212, 160, 23, 0.4) !important;
+}
+
+.leaflet-control-geocoder-result {
+  max-height: 300px !important;
+  overflow-y: auto !important;
+  background: var(--color-card) !important;
+  border-radius: 6px !important;
+  margin-top: 0.5rem !important;
+  border: 1px solid rgba(212, 160, 23, 0.2) !important;
+}
+
+.leaflet-control-geocoder-result div {
+  padding: 0.8rem !important;
+  border-bottom: 1px solid rgba(212, 160, 23, 0.15) !important;
+  cursor: pointer !important;
+  transition: background 0.2s !important;
+}
+
+.leaflet-control-geocoder-result div:last-child {
+  border-bottom: none !important;
+}
+
+.leaflet-control-geocoder-result div:hover {
+  background: rgba(212, 160, 23, 0.1) !important;
+}
+
+.leaflet-control-geocoder-result .leaflet-control-geocoder-address {
+  font-size: 0.9rem !important;
+  color: var(--color-texto) !important;
+}
+
+.leaflet-control-geocoder-result .leaflet-control-geocoder-osm-type {
+  font-size: 0.8rem !important;
+  color: var(--color-texto-secundario) !important;
+  margin-top: 0.2rem !important;
+}
